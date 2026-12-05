@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "QQ accessibility bridge",
+    "description": "Read and send QQ messages on this machine through Windows UI Automation, using the already signed-in client.",
+    "detail": "docs/DETAIL.md"
+  }
+}

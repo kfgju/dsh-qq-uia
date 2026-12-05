@@ -1,0 +1,4 @@
+- insert:
+    - id: qq-uia
+      name: '@local/dsh-qq-uia'
+      config: {}

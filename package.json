@@ -1,0 +1,47 @@
+{
+  "name": "@local/dsh-qq-uia",
+  "version": "1.2.0",
+  "type": "module",
+  "description": "本机 QQ 的读写工具：通过 Windows 无障碍接口操作已登录的 QQNT（Host 插件 + 后台投递器）",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "qq",
+    "qqnt",
+    "uiautomation",
+    "windows"
+  ],
+  "os": [
+    "win32"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "scripts",
+    "locale",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "install.ps1",
+    "launch-qq.ps1"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  }
+}

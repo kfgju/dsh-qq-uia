@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "QQ 无障碍读写",
+    "description": "用 Windows 无障碍接口读本机已登录的 QQ：列会话、读消息、发消息，不需要协议登录。",
+    "detail": "docs/DETAIL.md"
+  }
+}
