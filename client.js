@@ -35,7 +35,16 @@ window.__ModuleLoader__.load({
       resize: 'vertical',
     }
     const inputStyle = { ...areaStyle, minHeight: '0', width: '100%' }
-    const rowStyle = { display: 'flex', gap: '8px', alignItems: 'center' }
+    const rowStyle = { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }
+    const footerStyle = {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '8px',
+      marginTop: '8px',
+      paddingTop: '14px',
+      borderTop: '1px solid rgba(128,128,128,0.25)',
+    }
+    const linkStyle = { fontSize: '13px', color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '2px' }
     const buttonStyle = {
       padding: '6px 14px',
       borderRadius: '6px',
@@ -79,6 +88,10 @@ window.__ModuleLoader__.load({
       const [running, setRunning] = React.useState(false)
       const [status, setStatus] = React.useState('')
       const [busy, setBusy] = React.useState(false)
+      const [version, setVersion] = React.useState('')
+      const [repo, setRepo] = React.useState('')
+      const [latest, setLatest] = React.useState('')
+      const [checking, setChecking] = React.useState(false)
 
       const apply = (data) => {
         setChats(toLines(data.chats))
@@ -89,6 +102,8 @@ window.__ModuleLoader__.load({
         setUrl(sink.url || '')
         setLog(sink.log || '')
         if (data.stateFile) setStateFile(data.stateFile)
+        if (data.version) setVersion(String(data.version))
+        if (data.repo) setRepo(String(data.repo))
         setRunning(!!data.running)
       }
 
@@ -136,6 +151,33 @@ window.__ModuleLoader__.load({
       }, [chats, owner, interval, kind, url, log])
 
       const selectStyle = { ...inputStyle, padding: '7px 10px' }
+      const zipUrl = version && repo
+        ? `https://github.com/${repo}/releases/download/v${version}/dsh-qq-uia-${version}.zip`
+        : ''
+
+      const checkLatest = React.useCallback(async () => {
+        if (!repo) {
+          setLatest('这个包没写 repository，查不到新版')
+          return
+        }
+        setChecking(true)
+        setLatest('')
+        try {
+          const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { cache: 'no-store' })
+          if (!res.ok) throw new Error('HTTP ' + res.status)
+          const data = await res.json()
+          const tag = String(data.tag_name || '').replace(/^v/, '')
+          if (!tag) throw new Error('没读到版本号')
+          const cur = String(version || '').replace(/^v/, '')
+          setLatest(tag === cur
+            ? '已是最新（v' + tag + '）'
+            : '有新版 v' + tag + '，装完重启 DSH')
+        } catch (error) {
+          setLatest('查不到：' + (error && error.message ? error.message : error))
+        } finally {
+          setChecking(false)
+        }
+      }, [repo, version])
 
       return h('div', { style: boxStyle },
         h('div', { style: hintStyle },
@@ -214,6 +256,37 @@ window.__ModuleLoader__.load({
         ),
         status ? h('div', { style: hintStyle }, status) : null,
         stateFile ? h('div', { style: monoStyle }, 'state.json：' + stateFile) : null,
+
+        h('div', { style: footerStyle },
+          h('div', { style: labelStyle }, '安装包'),
+          h('div', { style: rowStyle },
+            h('span', { style: hintStyle }, version ? '当前 v' + version : '当前版本未知'),
+            zipUrl
+              ? h('a', { style: linkStyle, href: zipUrl, target: '_blank', rel: 'noreferrer' }, '下载 zip')
+              : null,
+            repo
+              ? h('a', {
+                style: linkStyle,
+                href: `https://github.com/${repo}/releases`,
+                target: '_blank',
+                rel: 'noreferrer',
+              }, 'Release')
+              : null,
+            repo
+              ? h('a', {
+                style: linkStyle,
+                href: `https://github.com/${repo}`,
+                target: '_blank',
+                rel: 'noreferrer',
+              }, '仓库')
+              : null,
+            h('button', { style: buttonStyle, disabled: checking, onClick: checkLatest },
+              checking ? '查询中…' : '检查新版'),
+          ),
+          h('div', { style: hintStyle },
+            '给别人装：把 zip 发过去，解压后跑 install.ps1，重启 DSH，再用 launch-qq.ps1 启动 QQ。'),
+          latest ? h('div', { style: hintStyle }, latest) : null,
+        ),
       )
     }
 

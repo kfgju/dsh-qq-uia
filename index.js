@@ -9,6 +9,21 @@ export const inject = ['tools']
 const here = path.dirname(fileURLToPath(import.meta.url))
 const script = path.join(here, 'scripts', 'qq.ps1')
 
+// 版本和仓库地址从 package.json 读，设置页拿它拼「安装包」那几个链接。
+const meta = (() => {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(here, 'package.json'), 'utf8'))
+    const raw = typeof pkg.repository === 'string' ? pkg.repository : (pkg.repository && pkg.repository.url) || ''
+    const base = raw.replace(/\.git$/, '').trim()
+    return {
+      version: pkg.version || '',
+      repo: base.replace(/^https?:\/\/github\.com\//i, ''),
+    }
+  } catch {
+    return { version: '', repo: '' }
+  }
+})()
+
 function asText(value) {
   if (typeof value === 'string') return [{ type: 'text', text: value }]
   return [{ type: 'text', text: JSON.stringify(value, null, 2) }]
@@ -323,6 +338,8 @@ async function handleConfig(req, res, body) {
       intervalSec: state.intervalSec,
       sink: state.sink,
       stateFile,
+      version: meta.version,
+      repo: meta.repo,
       running: (await watcherPids()).length > 0,
     })
   }

@@ -74,6 +74,8 @@ New-Item -ItemType Junction `
 3. 投递方式先选 **只写文件**，跑几分钟看看 `%LOCALAPPDATA%\dsh-qq-watch\delivered.log`——确认能读到话，再换成鱼包桥或你自己的地址。
 4. 让 AI 试一句：`qq_list`。
 
+设置页最底下有一栏 **安装包**：当前版本、`下载 zip`、`Release`、`仓库`，还有「检查新版」——它去 GitHub 查最新 tag，和你装的对一下，差着就提示。版本号和仓库地址是插件从自己的 `package.json` 读的，改了就跟着变。
+
 ## 投递方式
 
 | 方式 | 干什么 | 什么时候用 |
