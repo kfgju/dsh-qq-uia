@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-qq-uia",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "description": "本机 QQ 的读写工具：通过 Windows 无障碍接口操作已登录的 QQNT（Host 插件 + 后台投递器）",
   "license": "MIT",

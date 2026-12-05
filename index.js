@@ -251,7 +251,8 @@ function startWatcher(intervalSec) {
   // 用 powershell 自己的 Start-Process 拉起（Electron 里直接 spawn 的那个子进程
   // 活不过几秒）。注意整条参数必须是一根字符串、路径自带双引号：
   // 数组形式会被 PowerShell 用空格拼回去，路径里的空格就把 -File 拆断了。
-  const line = `-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${watchScript}" -BridgePort 17888 -IntervalSec ${intervalSec}`
+  const bridgePort = readState().bridgePort || 17888
+  const line = `-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${watchScript}" -BridgePort ${bridgePort} -IntervalSec ${intervalSec}`
   return ps(`Start-Process -FilePath 'powershell.exe' -ArgumentList '${line.replace(/'/g, "''")}' -WindowStyle Hidden`)
 }
 

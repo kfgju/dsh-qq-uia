@@ -36,20 +36,33 @@ QQ 必须带 `--force-renderer-accessibility` 启动，否则无障碍树里只�
 ## 安装
 
 ```powershell
-git clone https://github.com/<你的账号>/dsh-qq-uia.git
+git clone https://github.com/kfgju/dsh-qq-uia.git
 cd dsh-qq-uia
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-`install.ps1` 做两件事：检查环境、把仓库 junction 进当前 DSH profile 的 `node_modules\@local\dsh-qq-uia`。装完重启 DSH（或在插件管理里关掉再打开 `include:qq-uia`）。
+`install.ps1` 做三件事（想先看它要干什么就加 `-DryRun`）：
 
-手动装也行：
+1. 在 profile 的 `package.json` 依赖里加一条 `"@local/dsh-qq-uia": "link:<仓库路径>"`
+2. 把 `@local/dsh-qq-uia` 加进 `dsh.profile.bundles`，这样它的 `cordis.patch.yml` 才会被应用
+3. 在 `node_modules\@local\dsh-qq-uia` 建 junction 指到这个仓库，顺手用 DSH 自带的 pnpm 对齐一次锁文件
+
+然后**重启 DSH**，插件就是启用状态。
+
+手动装就是把上面三步自己做：
 
 ```powershell
+# profile 一般在 %USERPROFILE%\.dsh\profiles\<名字>
+$profile = "$env:USERPROFILE\.dsh\profiles\desktop"
+
+# 1+2：改 profile 的 package.json（dependencies 加 link:，dsh.profile.bundles 加 "@local/dsh-qq-uia"）
+# 3：建 junction
 New-Item -ItemType Junction `
-  -Path "$env:USERPROFILE\.dsh\profiles\<profile>\node_modules\@local\dsh-qq-uia" `
+  -Path "$profile\node_modules\@local\dsh-qq-uia" `
   -Target "<仓库路径>"
 ```
+
+装到别的 profile 加 `-Profile <名字>`，装在自定义位置加 `-ProfileDir <目录>`。想撤掉就把 `package.json` 里那两行删掉、删 junction、删状态目录。
 
 ## 第一次用
 
